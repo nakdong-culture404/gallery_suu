@@ -1069,7 +1069,7 @@ applyMode();
 const intro=document.getElementById('intro');document.getElementById('enterBtn').onclick=()=>{intro.classList.remove('open');BGM.start();if(window.botGreet)botGreet();};
 /* ================= BGM: Jingle Bells (1857, public domain) music box ================= */
 const BGM=(function(){
-  let ctx=null,master=null,on=true,timer=null,nextT=0,idx=0,started=false,wet=null;
+  let ctx=null,master=null,busJ=null,busF=null,busT=null,tIdx=0,tNext=0,wetJ=null,scene='base',fIdx=0,fNext=0,on=true,timer=null,nextT=0,idx=0,started=false,wet=null;
   const N=(n)=>{const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const o=+n.slice(-1);let s=m[n[0]];if(n[1]==='#')s++;return 440*Math.pow(2,((o+1)*12+s-69)/12);};
   const MEL=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
     ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
@@ -1084,21 +1084,53 @@ const BGM=(function(){
   EV.sort((a,c)=>a.t-c.t);
   let noiseBuf=null;
   function init(){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
-    const d=ctx.createDelay();d.delayTime.value=0.23;const fb=ctx.createGain();fb.gain.value=0.28;const wg=ctx.createGain();wg.gain.value=0.3;d.connect(fb);fb.connect(d);d.connect(wg);wg.connect(master);wet=d;
+    const d=ctx.createDelay();d.delayTime.value=0.23;const fb=ctx.createGain();fb.gain.value=0.28;const wg=ctx.createGain();wg.gain.value=0.3;d.connect(fb);fb.connect(d);d.connect(wg);wg.connect(master);wet=d;busJ=ctx.createGain();busJ.gain.value=1;busJ.connect(master);busF=ctx.createGain();busF.gain.value=0;busF.connect(master);busT=ctx.createGain();busT.gain.value=0;busT.connect(master);wetJ=ctx.createGain();wetJ.gain.value=1;wetJ.connect(d);
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.25,ctx.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/ch.length,3);}
-  function bell(t,f,dur,vol){[[1,vol],[2.01,vol*0.28],[3.98,vol*0.09]].forEach(([mul,v])=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f*mul;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(0.5,dur*Q*1.6));o.connect(g);g.connect(master);g.connect(wet);o.start(t);o.stop(t+dur*Q*1.7+0.1);});}
-  function bass(t,f,dur){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*Q);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur*Q+0.05);}
-  function sleigh(t){const s=ctx.createBufferSource();s.buffer=noiseBuf;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;const g=ctx.createGain();g.gain.value=0.05;s.connect(hp);hp.connect(g);g.connect(master);s.start(t);}
+  function bell(t,f,dur,vol){[[1,vol],[2.01,vol*0.28],[3.98,vol*0.09]].forEach(([mul,v])=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f*mul;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(0.5,dur*Q*1.6));o.connect(g);g.connect(busJ);g.connect(wetJ);o.start(t);o.stop(t+dur*Q*1.7+0.1);});}
+  function bass(t,f,dur){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*Q);o.connect(g);g.connect(busJ);o.start(t);o.stop(t+dur*Q+0.05);}
+  function sleigh(t){const s=ctx.createBufferSource();s.buffer=noiseBuf;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;const g=ctx.createGain();g.gain.value=0.05;s.connect(hp);hp.connect(g);g.connect(busJ);s.start(t);}
+  /* 낙동 미슐랭관 전용: 웅장한 시상식 팡파르 (자체 작곡) */
+  const FQ=0.5;const FM=[['G4',.5],['C5',.5],['E5',1],['G5',2],['F5',1],['E5',.5],['D5',.5],['C5',2],['A4',.5],['C5',.5],['F5',1],['A5',2],['G5',1],['F5',.5],['E5',.5],['D5',2],
+    ['G4',.5],['C5',.5],['E5',1],['G5',1.5],['A5',.5],['G5',1],['E5',1],['C6',2],['A5',1],['F5',1],['D5',1],['B4',1],['C5',4]];
+  const FC=['C','C','C','C','F','F','G','G','C','C','C','C','F','G','C','C'];const TRI={C:['C4','E4','G4','C3'],F:['F3','A3','C4','F2'],G:['G3','B3','D4','G2']};
+  const FEV=[];{let b=0;FM.forEach(([n,d])=>{FEV.push({t:b,f:N(n),d,k:'lead'});b+=d;});FC.forEach((c,i)=>{const [x,y,z,r]=TRI[c];[x,y,z].forEach(n=>FEV.push({t:i*2,f:N(n),d:2,k:'pad'}));FEV.push({t:i*2,f:N(r),d:1.8,k:'low'});if(i%2===0)FEV.push({t:i*2,k:'timp',f:N(r)*2});});
+    [28,28.5,29,29.5,30,30.25,30.5,30.75,31,31.25,31.5,31.75].forEach(t=>FEV.push({t,k:'timp',f:N('G2'),v:0.5}));FEV.push({t:0,k:'cym'});FEV.push({t:16,k:'cym'});FEV.sort((p,q)=>p.t-q.t);}
+  const FLEN=32;
+  function brass(t,f,dur,vol,cut){const o=ctx.createOscillator(),o2=ctx.createOscillator();o.type='sawtooth';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*1.004;
+    const lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.setValueAtTime(cut*0.45,t);lf.frequency.linearRampToValueAtTime(cut,t+0.08);lf.Q.value=1.2;
+    const g=ctx.createGain();const e=t+dur*FQ;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.05);g.gain.setValueAtTime(vol,Math.max(t+0.06,e-0.12));g.gain.exponentialRampToValueAtTime(0.0001,e+0.25);
+    o.connect(lf);o2.connect(lf);lf.connect(g);g.connect(busF);g.connect(wet);o.start(t);o2.start(t);o.stop(e+0.3);o2.stop(e+0.3);}
+  function timp(t,f,v){const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+0.08);const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);o.connect(g);g.connect(busF);o.start(t);o.stop(t+1);}
+  function cym(t){const s=ctx.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=0.35;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=4000;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.09,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+1.8);s.connect(hp);hp.connect(g);g.connect(busF);s.start(t);}
+  function ftick(){const ahead=ctx.currentTime+0.6;while(true){const e=FEV[fIdx];const t=fNext+e.t*FQ;if(t>ahead)break;
+      if(e.k==='lead')brass(t,e.f,e.d,0.11,2600);else if(e.k==='pad')brass(t,e.f,e.d,0.035,1300);else if(e.k==='low')brass(t,e.f,e.d,0.06,700);else if(e.k==='timp')timp(t,e.f,e.v||0.45);else cym(t);
+      fIdx++;if(fIdx>=FEV.length){fIdx=0;fNext+=FLEN*FQ;}}}
+  /* 2차 심사 결과 포스터: 북소리 + 긴장감 (자체 작곡) */
+  const TQ=0.42,TLEN=16;const TEV=[];{[[0,1],[3,.6],[4,.8],[6,.6],[8,1],[11,.6],[12,.8],[13.5,.6],[14,.8],[14.5,.7],[15,.9],[15.25,.8],[15.5,1],[15.75,1]].forEach(([t,v])=>TEV.push({t,k:'taiko',v}));
+    TEV.push({t:0,k:'gong'});TEV.push({t:0,k:'drone',d:16});for(let i=0;i<32;i++)TEV.push({t:i*0.5,k:'pulse',f:N(i%8<6?'D3':(i%8<7?'F3':'E3')),v:i%2?0.03:0.05});TEV.push({t:13,k:'rise',d:3});TEV.sort((p,q)=>p.t-q.t);}
+  function taiko(t,v){const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+0.25);const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.7*v,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);o.connect(g);g.connect(busT);o.start(t);o.stop(t+1);
+    const s=ctx.createBufferSource();s.buffer=noiseBuf;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const g2=ctx.createGain();g2.gain.value=0.35*v;s.connect(lp);lp.connect(g2);g2.connect(busT);s.start(t);}
+  function gong(t){[55,82.4,110.7,147.2].forEach((f,i)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12/(i+1),t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+4.5);o.connect(g);g.connect(busT);g.connect(wet);o.start(t);o.stop(t+4.6);});}
+  function drone(t,d){const e=t+d*TQ;[N('D2'),N('D2')*1.006,N('A2')].forEach((f,i)=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;const lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.setValueAtTime(220,t);lf.frequency.linearRampToValueAtTime(520,e);const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(i<2?0.05:0.03,t+1.2);g.gain.setValueAtTime(i<2?0.05:0.03,e-0.3);g.gain.linearRampToValueAtTime(0.0001,e+0.2);o.connect(lf);lf.connect(g);g.connect(busT);o.start(t);o.stop(e+0.3);});}
+  function pulse(t,f,v){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;const lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=1100;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(lf);lf.connect(g);g.connect(busT);o.start(t);o.stop(t+0.2);}
+  function rise(t,d){const e=t+d*TQ;const s=ctx.createBufferSource();const len=Math.ceil(ctx.sampleRate*(e-t));const nb=ctx.createBuffer(1,len,ctx.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<len;i++)c[i]=Math.random()*2-1;s.buffer=nb;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(5000,e);const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.08,e);g.gain.linearRampToValueAtTime(0.0001,e+0.05);s.connect(bp);bp.connect(g);g.connect(busT);s.start(t);s.stop(e+0.1);}
+  function ttick(){const ahead=ctx.currentTime+0.6;while(true){const e=TEV[tIdx];const t=tNext+e.t*TQ;if(t>ahead)break;
+      if(e.k==='taiko')taiko(t,e.v);else if(e.k==='gong')gong(t);else if(e.k==='drone')drone(t,e.d);else if(e.k==='pulse')pulse(t,e.f,e.v);else rise(t,e.d);
+      tIdx++;if(tIdx>=TEV.length){tIdx=0;tNext+=TLEN*TQ;}}}
+  function setScene(sc){if(sc===scene||!ctx)return;scene=sc;const t=ctx.currentTime;const toF=sc==='mich';
+    const toT=sc==='tension';if(toF&&busF.gain.value<0.05){fNext=t+0.4;fIdx=0;}if(toT){tNext=t+0.15;tIdx=0;}const sp=toT?0.35:1.5;
+    [[busJ,sc==='base'?1:0],[busF,toF?1:0],[busT,toT?1:0],[wetJ,sc==='base'?1:0]].forEach(([g,v])=>{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+sp);});}
   function tick(){const ahead=ctx.currentTime+0.6;while(true){const e=EV[idx];const t=nextT+e.t*Q;if(t>ahead)break;
       if(e.k==='m')bell(t,e.f,e.d,0.18);else if(e.k==='b')bass(t,e.f,e.d);else sleigh(t);
       idx++;if(idx>=EV.length){idx=0;nextT+=LEN*Q;}}}
+  function tickAll(){tick();if(scene==='tension'||(busT&&busT.gain.value>0.01))ttick();if(scene==='mich'||(busF&&busF.gain.value>0.01))ftick();else{fNext=ctx.currentTime+0.4;fIdx=0;}}
   function fade(v){if(!ctx)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(v,t+0.8);}
-  function start(){try{if(!ctx)init();ctx.resume();if(!started){started=true;nextT=ctx.currentTime+0.3;idx=0;timer=setInterval(tick,150);}if(on)fade(0.55);}catch(e){}}
+  function start(){try{if(!ctx)init();ctx.resume();if(!started){started=true;nextT=ctx.currentTime+0.3;idx=0;timer=setInterval(tickAll,150);}if(on)fade(0.55);}catch(e){}}
   function setOn(v){on=v;const b=document.getElementById('bgmBtn');b.classList.toggle('off',!on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'배경음악 끄기':'배경음악 켜기');
     if(on){start();}else fade(0);try{localStorage.setItem('gallery_bgm',on?'1':'0');}catch(e){}}
   try{if(localStorage.getItem('gallery_bgm')==='0'){on=false;}}catch(e){}
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume();});
-  return {start,setOn,get on(){return on;},_ctx:()=>ctx};
+  return {start,setOn,setScene,get on(){return on;},_ctx:()=>ctx};
 })();
 document.getElementById('bgmBtn').onclick=()=>BGM.setOn(!BGM.on);
 if(!BGM.on)document.getElementById('bgmBtn').classList.add('off');document.getElementById('helpBtn').onclick=()=>intro.classList.add('open');
@@ -1373,7 +1405,7 @@ function loop(){requestAnimationFrame(loop);
     for(const a of ART){if(!a.video||!a.pos)continue;const want=!vo&&cand.includes(a);
     if(want&&!a.el)wallVid(a);
     if(a.el){if(want&&a.el.paused){a.el.play().then(()=>{a.mat.map=a.vtex;a.mat.needsUpdate=true;}).catch(()=>{});}else if(!want&&!a.el.paused){a.el.pause();}}}}
-  if(STAR)STAR.rotation.y=t*0.8;navTick(dt,t);if(SEA.v){const near=roomAt(me.g.position.x,me.g.position.z)==='exp';if(near&&SEA.v.paused)SEA.v.play().catch(()=>{});else if(!near&&!SEA.v.paused)SEA.v.pause();}
+  if(STAR)STAR.rotation.y=t*0.8;navTick(dt,t);{const rr=roomAt(me.g.position.x,me.g.position.z);const ten=viewer.classList.contains('open')&&ART[cur]&&ART[cur].id==='p4';if(rr||ten)BGM.setScene(ten?'tension':rr==='mich'?'mich':'base');}if(SEA.v){const near=roomAt(me.g.position.x,me.g.position.z)==='exp';if(near&&SEA.v.paused)SEA.v.play().catch(()=>{});else if(!near&&!SEA.v.paused)SEA.v.pause();}
   {const now=performance.now()/1000;SLIDES.forEach(a=>{if(a.st0===undefined)a.st0=now;if(a.fading){const k=(now-a.f0)/0.7;a.pic2.material.opacity=Math.min(1,k);if(k>=1){a.mat.map=a.stex[a.cur];a.mat.needsUpdate=true;a.pic2.material.opacity=0;a.fading=false;a.st0=now;}}
     else if(now-a.st0>4.5){a.cur=(a.cur+1)%a.stex.length;a.pic2.material.map=a.stex[a.cur];a.pic2.material.needsUpdate=true;a.fading=true;a.f0=now;const sl=a.slides[a.cur];a.title=sl.title;a.desc=sl.desc;a.src='img/'+sl.id+'.jpg';a.drawDots();}});}{const inL=1;LOBBYK+=(inL-LOBBYK)*Math.min(1,dt*1.5);const k=LOBBYK;
     if(Math.abs(k-(window.__lk||-1))>0.002){window.__lk=k;hemi.intensity=mode.hemi*(1-0.3*k);dir.intensity=mode.dir*(1-0.6*k);CEIL.color.copy(C_CE[0]).lerp(C_CE[1],k);CEIL2.color.copy(C_CE[2]).lerp(C_CE[3],k);COVE.opacity=0.35+0.2*k;WASH.forEach(m=>m.opacity=(mode===NIGHT?1.0:0.5)*(1-0.5*k));}}
