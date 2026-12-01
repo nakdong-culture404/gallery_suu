@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>낙동강유역 다이닝 가이드 | 맛집 지도</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap');
+.kclose{position:fixed;top:12px;right:12px;z-index:200;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 14px 'Noto Sans KR',sans-serif;box-shadow:0 4px 14px #0003;cursor:pointer}
+:root { --wine:#772e3b; --ink:#282521; --muted:#71695f; --cream:#f7f3eb; --paper:#fffcf7; --line:#d9cebb; --gold:#a58856; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--cream); color:var(--ink); font-family:'Noto Sans KR',sans-serif; }
+header { max-width:1500px; margin:0 auto; padding:35px 24px 23px; text-align:center; }
+.eyebrow { margin:0 0 11px; color:var(--wine); font-size:11px; font-weight:700; letter-spacing:.28em; text-transform:uppercase; }
+header h1 { margin:0; color:var(--ink); font-family:'Noto Serif KR',serif; font-size:clamp(24px,3vw,39px); font-weight:600; letter-spacing:-.045em; }
+header p.subtitle { margin:11px 0 0; color:var(--muted); font-size:13px; line-height:1.7; }
+.rule { display:flex; align-items:center; gap:15px; max-width:440px; margin:21px auto 0; color:var(--wine); font-family:Georgia,serif; font-size:16px; }
+.rule::before,.rule::after { content:''; flex:1; height:1px; background:var(--line); }
+.wrap { width:calc(100% - 32px); max-width:1500px; margin:0 auto 38px; }
+.mapcard { position:relative; overflow:hidden; border:1px solid var(--line); background:var(--paper); padding:8px; }
+.mapframe { position:relative; }
+.map { display:block; width:100%; height:auto; }
+.hot { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width:clamp(16px,3.5vw,46px); height:clamp(16px,3.5vw,46px); border:2px solid var(--paper); border-radius:50%; color:white; font-family:Georgia,serif; font-weight:700; font-size:clamp(10px,1.6vw,19px); cursor:pointer; box-shadow:0 0 0 1px var(--wine),0 2px 9px #0005; transition:transform .18s,background .18s; }
+.hot:hover,.hot:focus-visible { transform:translate(-50%,-50%) scale(1.18); background:var(--ink); outline:2px solid var(--gold); outline-offset:3px; z-index:2; }
+.hot.green { background:#078b27; box-shadow:0 0 0 1px #078b27,0 2px 9px #0005; }
+.hot.blue { background:#0874d8; box-shadow:0 0 0 1px #0874d8,0 2px 9px #0005; }
+.hot.orange { background:#f06400; box-shadow:0 0 0 1px #f06400,0 2px 9px #0005; }
+.hot.green:hover,.hot.green:focus-visible { background:#075f1c; }
+.hot.blue:hover,.hot.blue:focus-visible { background:#064f9c; }
+.hot.orange:hover,.hot.orange:focus-visible { background:#a84200; }
+.award { display:inline-flex; align-items:center; gap:5px; margin:0 0 10px; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.04em; }
+.award.michelin { color:#593c00; background:linear-gradient(110deg,#fff4c5,#e5b34d); border:1px solid #b78222; box-shadow:0 2px 8px #c69a3c55; }
+.award.special { color:#593c00; background:linear-gradient(110deg,#fff4c5,#e5b34d); border:1px solid #b78222; box-shadow:0 2px 8px #c69a3c55; }
+.award.top10 { color:var(--wine); background:var(--cream); border:1px solid var(--line); }
+.award .stars { display:inline-flex; align-items:center; gap:3px; margin-left:3px; }
+.award .michelin-flower { display:block; width:18px; height:18px; flex:none; }
+.place .award { margin-bottom:8px; }
+.tip { display:table; margin:0 auto 8px; background:var(--paper); border:1px solid var(--line); color:var(--wine); padding:7px 13px; font-size:clamp(10px,1.3vw,13px); font-weight:700; letter-spacing:.03em; text-align:center; }
+.modal { display:none; position:fixed; inset:0; background:#1b1615bd; z-index:100; align-items:center; justify-content:center; padding:16px; }
+.modal.show { display:flex; }
+.panel { position:relative; width:min(780px,100%); max-height:92vh; overflow:auto; padding:clamp(22px,4vw,44px); background:var(--paper); border:1px solid var(--gold); box-shadow:0 18px 55px #0004; }
+.close { position:sticky; float:right; top:0; z-index:5; width:36px; height:36px; border:1px solid var(--line); background:var(--paper); color:var(--ink); font-size:25px; line-height:1; cursor:pointer; }
+.close:hover,.close:focus-visible { border-color:var(--wine); color:var(--wine); }
+.heading { text-align:center; margin:0 35px 28px; }
+.heading::before { content:'2026 NAKDONG MICHELIN GUIDE'; display:block; margin-bottom:13px; color:var(--wine); font-size:10px; font-weight:700; letter-spacing:.25em; }
+.heading h2 { margin:0; color:var(--ink); font-family:'Noto Serif KR',serif; font-weight:600; font-size:clamp(22px,3vw,30px); overflow-wrap:anywhere; }
+.heading small { display:block; margin-top:12px; color:var(--muted); font-size:12px; }
+.heading::after { content:''; display:block; width:36px; height:1px; margin:20px auto 0; background:var(--gold); }
+.info { margin:0 0 24px; padding:21px 22px; border:1px solid var(--line); line-height:1.8; font-size:14px; }
+.info-title { margin-bottom:5px; color:var(--wine); font-size:12px; font-weight:700; letter-spacing:.1em; }
+.map-btn { display:inline-block; margin-top:13px; padding:9px 14px; border:1px solid var(--wine); background:var(--wine); color:white; text-decoration:none; font-size:12px; font-weight:600; transition:background .18s; }
+.map-btn:hover,.map-btn:focus-visible { background:var(--ink); }
+.video-section { margin-top:23px; }
+.video-section h3 { margin:0 0 13px; padding-bottom:11px; border-bottom:1px solid var(--line); color:var(--ink); font-family:'Noto Serif KR',serif; font-size:17px; font-weight:600; }
+.video { display:block; width:100%; max-height:65vh; background:#171512; }
+.group-list { display:grid; gap:12px; margin:0 0 26px; }
+.place { border:1px solid var(--line); padding:18px 20px; }
+.place h3 { margin:0 0 8px; color:var(--ink); font-family:'Noto Serif KR',serif; font-size:18px; font-weight:600; }
+.place p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+@media (max-width:600px) { header { padding:25px 12px 18px; } .wrap { width:calc(100% - 16px); } .mapcard { padding:4px; } .panel { padding:22px 16px; } .heading { margin-left:28px; margin-right:28px; } .hot { border-width:1px; } .tip { padding:5px 7px; margin-bottom:5px; } }
+</style></head>
+<body>
+<button class="kclose" type="button" onclick="closeModal();parent.postMessage('kiosk-close','*')">✕ 갤러리로 돌아가기</button>
+<header>
+  <p class="eyebrow">2026 NAKDONG MICHELIN GUIDE</p>
+  <h1>낙동강유역 맛집 지도</h1>
+  <p class="subtitle">함께 만들어가는 낙동 미슐랭 가이드 · 지도 위 번호를 선택해보세요.</p>
+  <div class="rule" aria-hidden="true">✦</div>
+</header>
+<div class="wrap">
+  <div class="mapcard"><div class="tip">번호를 선택해 맛집 살펴보기</div><div class="mapframe"><img class="map" alt="낙동강유역 맛집 지도" src="map.jpg"><div id="hot"></div></div></div>
+</div>
+<div id="modal" class="modal">
+  <div class="panel">
+    <button class="close" type="button" onclick="closeModal()" aria-label="상세 정보 닫기">×</button>
+    <div id="content"></div>
+  </div>
+</div>
+<script>
+// 영상 경로를 원하는 파일로 변경하세요. 예: "videos/01.mp4" (HTML과 같은 폴더 기준)
+// 이 이미지의 경남 4번은 곤리식당/이순신국밥본점/단나파이꿀빵을 한 그룹으로 묶었습니다.
+const places = [
+  {
+    id: 'g1',
+    region: '경남',
+    number: 1,
+    color: 'green',
+    name: '합천댐지사 구내식당',
+    michelin: 2,
+    address: '경남 합천군 대병면 합천호수로 197',
+    search: '경남 합천군 대병면 합천호수로 197',
+    video: '../vid/k01.mp4'
+  },
+  {
+    id: 'g2',
+    region: '경남',
+    number: 2,
+    color: 'green',
+    name: '진주황포냉면',
+    michelin: 1,
+    address: '경남 산청군 신안면 원지강변로 129',
+    search: '경남 산청군 신안면 원지강변로 129',
+    video: '../vid/m2.mp4'
+  },
+  {
+    id: 'g3',
+    region: '경남',
+    number: 3,
+    color: 'green',
+    name: '오브셀라',
+    michelin: 1,
+    address: '경남 창원시 성산구 용지로 267 1,2층',
+    search: '창원시 성산구 용지로 267 1,2층',
+    video: '../vid/m1.mp4'
+  },
+  {
+    id: 'g4',
+    region: '경남',
+    number: 4,
+    color: 'green',
+    name: '경남 4번 맛집 그룹',
+    // G4 그룹 소개 영상은 1개만 연결합니다.
+    video: '../vid/k04.mp4',
+    group: [
+      {
+        name: '곤리식당',
+        award: 'special',
+        address: '경남 통영시 무전5길 37-115',
+        search: '경남 통영시 무전5길 37-115'
+      },
+      {
+        name: '이순신국밥본점',
+        address: '경남 통영시 광도면 죽림2로 86 1층',
+        search: '경남 통영시 광도면 죽림2로 86 1층'
+      },
+      {
+        name: '단나파이 꿀빵',
+        address: '경남 통영시 남망길 15 1층',
+        search: '경남 통영시 남망길 15 1층'
+      }
+    ]
+  },
+  {
+    id: 'd1',
+    region: '대구',
+    number: 1,
+    color: 'blue',
+    name: '대영반점',
+    address: '대구 군위군 읍내5길 6-1',
+    search: '대구 군위군 읍내5길 6-1',
+    video: '../vid/k05.mp4'
+  },
+  {
+    id: 'd2',
+    region: '대구',
+    number: 2,
+    color: 'blue',
+    name: '호보스피자',
+    michelin: 2,
+    address: '대구 달서구 상원로 179-12 1층',
+    search: '대구 달서구 상원로 179-12 1층',
+    video: '../vid/m4.mp4'
+  },
+  {
+    id: 'd3',
+    region: '대구',
+    number: 3,
+    color: 'blue',
+    name: '후발대',
+    address: '대구 중구 종로 50 1층',
+    search: '대구 중구 종로 50 1층',
+    video: '../vid/k07.mp4'
+  },
+  {
+    id: 'd4',
+    region: '대구',
+    number: 4,
+    color: 'blue',
+    name: '동구시장 참치열전',
+    michelin: 3,
+    address: '대구 동구 화랑로25길 3 D동 1층 7호',
+    search: '대구 동구 화랑로25길 3 D동 1층 7호',
+    video: '../vid/m5.mp4'
+  },
+  {
+    id: 'b1',
+    region: '경북',
+    number: 1,
+    color: 'orange',
+    name: '나드리분식',
+    michelin: 1,
+    address: '경북 영주시 중앙로 89',
+    search: '경북 영주시 중앙로 89 나드리분식',
+    video: '../vid/m3.mp4'
+  },
+  {
+    id: 'b2',
+    region: '경북',
+    number: 2,
+    color: 'orange',
+    name: '동해솥뚜껑삼겹살',
+    address: '경북 경주시 대안길 71',
+    search: '경북 경주시 대안길 71',
+    video: '../vid/k10.mp4'
+  }
+];
+
+// 번호의 위치(이미지 가로/세로에 대한 %). 필요하면 숫별 left/top을 조정하세요.
+const positions = {
+  // 1536 × 1024 원본 map.png의 번호 중심을 백분율로 환산했습니다.
+  g1: [3.5, 25.6],
+  g2: [3.7, 34.3],
+  g3: [3.7, 43.0],
+  g4: [3.7, 51.8],
+  d1: [72.7, 27.8],
+  d2: [72.7, 35.2],
+  d3: [72.7, 43.9],
+  d4: [72.7, 52.4],
+  b1: [72.8, 69.4],
+  b2: [72.8, 77.9]
+};
+
+function naverLink(search) {
+  return 'https://map.naver.com/p/search/' + encodeURIComponent(search);
+}
+
+function draw() {
+  const holder = document.getElementById('hot');
+
+  places.forEach(p => {
+    const pos = positions[p.id];
+    const btn = document.createElement('button');
+
+    btn.className = 'hot ' + p.color;
+    btn.style.left = pos[0] + '%';
+    btn.style.top = pos[1] + '%';
+    btn.textContent = p.number;
+    btn.title = p.name + ' 상세 보기';
+    btn.setAttribute('aria-label', p.name + ' 상세 보기');
+    btn.onclick = () => openModal(p);
+
+    holder.appendChild(btn);
+  });
+}
+
+function awardHTML(p) {
+  if (p.award === 'special') return '<div class="award special">🏆 특별상 · MICHELIN SPECIAL AWARD</div>';
+  if (p.michelin) {
+    // 별 문자 대신 미쉐린 가이드의 꽃 모양 별을 연상시키는 벡터 아이콘을 사용합니다.
+    const flower = `<svg class="michelin-flower" viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill="#c51727"><ellipse cx="12" cy="5.8" rx="3.1" ry="4.8"/><ellipse cx="12" cy="5.8" rx="3.1" ry="4.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="5.8" rx="3.1" ry="4.8" transform="rotate(120 12 12)"/><ellipse cx="12" cy="5.8" rx="3.1" ry="4.8" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.8" rx="3.1" ry="4.8" transform="rotate(240 12 12)"/><ellipse cx="12" cy="5.8" rx="3.1" ry="4.8" transform="rotate(300 12 12)"/></g><circle cx="12" cy="12" r="2.2" fill="#fff4c5"/></svg>`;
+    return `<div class="award michelin" aria-label="MICHELIN 꽃 모양 표시 ${p.michelin}개">MICHELIN <span class="stars" aria-hidden="true">${flower.repeat(p.michelin)}</span></div>`;
+  }
+  return '<div class="award top10">MICHELIN TOP 10</div>';
+}
+
+function placeHTML(p) {
+  const link = naverLink(p.search);
+
+  return `
+    <article class="place">
+      ${awardHTML(p)}
+      <h3>${p.name}</h3>
+      <p>${p.address}</p>
+      <a class="map-btn" href="${link}" target="_blank" rel="noopener">네이버 지도에서 위치 확인</a>
+    </article>
+  `;
+}
+
+function openModal(p) {
+  let html = '';
+
+  if (p.group) {
+    const videoPath = p.video;
+
+    html = `
+      <div class="heading">
+        <h2>세 곳의 맛집</h2>
+        <small>각 음식점의 위치와 소개 영상을 확인해보세요.</small>
+      </div>
+      <div class="group-list">
+        ${p.group.map(g => placeHTML(g)).join('')}
+      </div>
+      <div class="video-section">
+        <h3>소개 영상</h3>
+        <video class="video" id="mainVideo" controls autoplay playsinline preload="metadata" src="${videoPath}"></video>
+      </div>
+    `;
+  } else {
+    const link = naverLink(p.search);
+
+    html = `
+      <div class="heading">
+        <h2>${p.name}</h2>
+        
+      </div>
+      ${awardHTML(p)}
+      <div class="info">
+        <div class="info-title">주소</div>
+        ${p.address}
+        <br>
+        <a class="map-btn" href="${link}" target="_blank" rel="noopener">네이버 지도에서 위치 확인</a>
+      </div>
+      <div class="video-section">
+        <h3>소개 영상</h3>
+        <video class="video" id="mainVideo" controls autoplay playsinline preload="metadata" src="${p.video}"></video>
+      </div>
+    `;
+  }
+
+  document.getElementById('content').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+
+  const video = document.getElementById('mainVideo');
+  if (video) {
+    video.play().catch(() => {});
+  }
+}
+
+function closeModal() {
+  document.querySelectorAll('video').forEach(v => {
+    v.pause();
+    v.currentTime = 0;
+  });
+
+  document.getElementById('modal').classList.remove('show');
+}
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) {
+    closeModal();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+});
+
+draw();
+</script>
+</body>
+</html>
