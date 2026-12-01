@@ -455,13 +455,14 @@ function wrap(ctx,text,maxW){const out=[];for(const para of String(text).split('
     line='';for(const ch of word){const u=line+ch;if(ctx.measureText(u).width>maxW&&line){out.push(line);line=ch;}else line=u;}}
   out.push(line);}return out;}
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
-function measurePanel(spec){const x=document.createElement('canvas').getContext('2d');const pad=spec.pad||28;let y=pad;for(const b of spec.blocks){if(b.chips){y+=b.size+18+(b.gap||14);continue;}x.font=`${b.weight||500} ${b.size}px ${b.font?b.font+', ':''}${NS}`;y+=wrap(x,b.text,spec.w-pad*2).length*b.size*(b.lh||1.45)+(b.gap||10);}return Math.ceil(y+pad-8);}
+function measurePanel(spec){const x=document.createElement('canvas').getContext('2d');const pad=spec.pad||28;let y=spec.padTop||pad;for(const b of spec.blocks){if(b.chips){y+=b.size+18+(b.gap||14);continue;}let tw=0;if(b.tag){x.font=`700 13px ${NS}`;tw=x.measureText(b.tag.t).width+22+10;}x.font=`${b.weight||500} ${b.size}px ${b.font?b.font+', ':''}${NS}`;y+=wrap(x,b.text,spec.w-pad*2-tw).length*b.size*(b.lh||1.45)+(b.gap||10);}return Math.ceil(y+pad-8);}
 function panelCanvas(spec){if(!spec.h)spec=Object.assign({},spec,{h:measurePanel(spec)});const s=2,c=document.createElement('canvas');c.width=spec.w*s;c.height=spec.h*s;const x=c.getContext('2d');x.scale(s,s);x.fillStyle=spec.bg||'#fff';x.fillRect(0,0,spec.w,spec.h);
-  const pad=spec.pad||28;let y=pad;
+  const pad=spec.pad||28;let y=spec.padTop||pad;
   for(const b of spec.blocks){
     if(b.chips){let cx=pad;x.font=`700 ${b.size}px ${NS}`;for(const chip of b.chips){const tw=x.measureText(chip.t).width+28;x.fillStyle=chip.bg;roundRect(x,cx,y,tw,b.size+18,(b.size+18)/2);x.fill();x.fillStyle=chip.fg;x.textBaseline='middle';x.fillText(chip.t,cx+14,y+(b.size+18)/2+1);cx+=tw+10;}y+=b.size+18+(b.gap||14);continue;}
+    let tw=0;if(b.tag){x.font=`700 13px ${NS}`;tw=x.measureText(b.tag.t).width+22;const th=24,tx=spec.w-pad-tw,ty=y+Math.max(0,(b.size*(b.lh||1.45)-th)/2-2);x.fillStyle=b.tag.bg;roundRect(x,tx,ty,tw,th,th/2);x.fill();x.fillStyle=b.tag.fg;x.textBaseline='middle';x.fillText(b.tag.t,tx+11,ty+th/2+1);tw+=10;}
     x.font=`${b.weight||500} ${b.size}px ${b.font?b.font+', ':''}${NS}`;x.fillStyle=b.color||'#222';x.textBaseline='top';x.textAlign=b.center?'center':'left';
-    for(const ln of wrap(x,b.text,spec.w-pad*2)){x.fillText(ln,b.center?spec.w/2:pad,y);y+=b.size*(b.lh||1.45);}x.textAlign='left';y+=b.gap||10;}
+    for(const ln of wrap(x,b.text,spec.w-pad*2-tw)){x.fillText(ln,b.center?spec.w/2:pad,y);y+=b.size*(b.lh||1.45);}x.textAlign='left';y+=b.gap||10;}
   return c;}
 /* iOS 사파리 캔버스 메모리 한도 대응: GPU 업로드 후 고정 캔버스는 1x1로 줄여 메모리 반환 */
 const GOWUN=(document.fonts?Promise.all([document.fonts.load("500 17px 'Gowun Dodum'",'낙동강경영처'),document.fonts.load("700 22px 'Noto Sans KR'",'구축')]).catch(()=>{}):Promise.resolve());
@@ -515,7 +516,7 @@ sign({w:640,h:420,bg:'#fffaf0',pad:38,blocks:[
 // hall intro signs
 sign({w:640,h:300,bg:'#fbeaea',pad:38,blocks:[{text:'Communication Smart',size:38,weight:900,color:'#4a1414',gap:12},{text:'익명 오픈채팅 「낙동 스몰톡」과 리스닝 투어. 서로의 이야기를 듣고 나눈 시간들이에요.',size:20,weight:500,color:'#7a3a3a'}]},3.2,'S',0,-12.5,2.3);
 /* UV 프린팅 벽 글씨: 제목 Bagel Fat One, 설명 Gowun Dodum Bold */
-const STRIPS=[];function strip(text,sub,bg,fg,side,c,along,y,w){if(y>4)STRIPS.push([side,c,along,w]);sign({w:1200,h:110,bg,pad:22,blocks:[{text:text+'   '+sub,size:40,weight:900,color:fg,center:true,lh:1.3}]},w,side,c,along,y);}
+const STRIPS=[];function strip(text,sub,bg,fg,side,c,along,y,w){if(y>4)STRIPS.push([side,c,along,w]);sign({w:1200,h:110,bg,pad:36,blocks:[{text:text+'   '+sub,size:40,weight:900,color:fg,center:true,lh:1.0,gap:0}]},w,side,c,along,y);}
 function sidePanel(no,title,sub,desc,accent,side,c,along){const sp={w:520,bg:accent,pad:44,blocks:[
   {text:no,size:24,weight:900,color:'#f6c453',gap:22},{text:title,size:52,weight:900,color:'#ffffff',gap:24,lh:1.22},{text:sub,size:25,weight:700,color:'#f6c453',gap:30,lh:1.4},{text:desc,size:24,weight:500,color:'#e6ecf7',gap:10,lh:1.6}]};const mh=measurePanel(sp);const pw=Math.max(1.4,1.4*mh/817);sp.h=Math.round(Math.max(mh,817*pw/1.4));sp.w=Math.round(520*pw/1.4);sign(sp,pw,side,c,along,2.45);}
 sidePanel('LECTURE · AI 꿀팁','AI 꿀팁 모음 ZIP','강의 영상 + 포스터 3종','프롬프트 잘 쓰는 법부터 Gemini 일정관리, 포스터 글자깨짐 줄이는 법까지. 바로 써먹는 AI 꿀팁을 모았어요.','#1e3a6e','W',-7,-14.95);
@@ -590,7 +591,7 @@ miniTree(-5.8,10.8,1.15);miniTree(5.8,10.8,1.15);miniTree(19.8,-28.8,1.0);miniTr
 gift(-4.6,11.2,0.5,0xc0262d,0xf6c453);gift(-4.9,10.3,0.38,0xf6efe2,0xc0262d);gift(4.6,11.2,0.5,0x1f5a3a,0xf6c453);gift(4.9,10.3,0.38,0xd4a23c,0x9b1c22);
 // 벽 위 전구 줄
 const BULBS=[];
-function stringLights(){const pts=[];WFACES.concat(PART).forEach(([side,c,a,b])=>{const isP=c===-23;const top=isP?PH-0.2:H-0.32;const len=b-a;const spans=Math.max(1,Math.round(len/2.2));
+function stringLights(){const pts=[];WFACES.forEach(([side,c,a,b])=>{ /* 칸막이(현수막 있는 벽)에는 전구 줄 없음 */const isP=c===-23;const top=isP?PH-0.2:H-0.32;const len=b-a;const spans=Math.max(1,Math.round(len/2.2));
     for(let i=0;i<=len/0.36;i++){const t=a+0.15+i*0.36;if(t>b-0.15)break;const f=((t-a)/len*spans)%1;const y=top-0.22*Math.sin(Math.PI*f);const o=new THREE.Object3D();hang(o,side,c,t,y);o.translateZ(0.06);pts.push(o.position.clone());}});
   const cols=[0xffd36b,0xff5a5a,0x7dffb0,0xfff1c9];const geo=new THREE.SphereGeometry(0.045,8,6);
   [0,1].forEach(k=>{const sel=pts.filter((p,i)=>i%2===k);const mat=new THREE.MeshBasicMaterial({color:0xffffff});const im=new THREE.InstancedMesh(geo,mat,sel.length);im.frustumCulled=false;const m4=new THREE.Matrix4(),col=new THREE.Color();
@@ -807,11 +808,11 @@ WFACES.slice(0,2).forEach(([sd,c,a,b])=>wallpaper(sd,c,a,b)); // 트리 뒤 로�
     al=al.filter((v,i)=>i===0||v-al[i-1]>0.9);
     if(!al.length){const len=b-a;const n=Math.max(1,Math.round(len/2.4));for(let i=0;i<n;i++)al.push(a+(i+0.5)*len/n);}
     al.forEach(v=>list.push([side,c,v]));
-    const top=PART.includes(PART.find(p=>p[0]===side&&p[1]===c&&p[2]===a))?PH-0.12:H-0.12;
+    const top=H-0.12; /* 칸막이 조명도 천장 레일에 매달아 현수막을 가리지 않게 */
     const rail=new THREE.Mesh(new THREE.BoxGeometry(b-a-0.3,0.05,0.06),blk);const d=new THREE.Object3D();hang(d,side,c,(a+b)/2,top);rail.position.copy(d.position);rail.rotation.copy(d.rotation);rail.translateZ(0.5);scene.add(rail);});
   const poolG=new THREE.PlaneGeometry(3.0,1),stemG=new THREE.CylinderGeometry(0.014,0.014,0.2,6),canG=new THREE.CylinderGeometry(0.07,0.085,0.26,12),lensG=new THREE.CircleGeometry(0.07,12),lensM=new THREE.MeshBasicMaterial({color:0xfff2cc,side:THREE.DoubleSide});
-  list.forEach(([side,c,al])=>{if(side==='E'&&c===7&&al>-14&&al<-8.5)return;if(side==='N'&&c===-14&&al>3&&al<6.5)return;/* 탕비실 벽: 펜던트만 */const isP=c===-23&&Math.abs(al)<4.6&&(side==='N'||side==='S');const top=isP?PH:H;
-    const ph=top-0.6;const pool=new THREE.Mesh(poolG,poolMat);pool.scale.y=ph;hang(pool,side,c,al,0.3+ph/2);pool.translateZ(-0.012);pool.renderOrder=1;scene.add(pool);
+  list.forEach(([side,c,al])=>{if(side==='E'&&c===7&&al>-14&&al<-8.5)return;if(side==='N'&&c===-14&&al>3&&al<6.5)return;/* 탕비실 벽: 펜던트만 */const isP=c===-23&&Math.abs(al)<4.6&&(side==='N'||side==='S');const top=H;const ptop=isP?PH:H;
+    const ph=ptop-0.6;const pool=new THREE.Mesh(poolG,poolMat);pool.scale.y=ph;hang(pool,side,c,al,0.3+ph/2);pool.translateZ(-0.012);pool.renderOrder=1;scene.add(pool);
     const stem=new THREE.Mesh(stemG,blk);hang(stem,side,c,al,top-0.22);stem.translateZ(0.5);scene.add(stem);
     const can=new THREE.Mesh(canG,blk);hang(can,side,c,al,top-0.4);can.translateZ(0.5);can.rotateX(0.85);scene.add(can);
     const lens=new THREE.Mesh(lensG,lensM);can.add(lens);lens.position.y=-0.132;lens.rotation.x=Math.PI/2;});
@@ -1017,12 +1018,12 @@ await Promise.all(ART.map(async(a,i)=>{a.index=i;let tex,iw,ih;
   const mat=new THREE.MeshBasicMaterial({map:tex});mat.color.setScalar(mode.art);const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);pic.position.z=0.055;g.add(pic);
   // plaque below
   if(!a.noPlaque){const pw=Math.max(1.1,Math.min(w,1.7));
-  const blocks=[{text:a.plaqueTitle||a.title,size:fitOne(a.plaqueTitle||a.title,22,17,700,428),weight:700,color:'#2a1a12',gap:2,lh:1.3},{text:a.by,size:17,weight:500,color:'#7a6652',gap:4,font:"'Gowun Dodum'"}];
-  if(a.chips)a.chips.forEach(row=>blocks.push({chips:row,size:14,gap:6}));if(a.collab)blocks.push({chips:[{t:'🤝 협업 과제',bg:'#fbe3e3',fg:'#9b2226'}],size:14,gap:6});
+  const blocks=[{text:a.plaqueTitle||a.title,size:fitOne(a.plaqueTitle||a.title,22,17,700,a.collab?350:428),weight:700,color:'#2a1a12',gap:2,lh:1.3},{text:a.by,size:17,weight:500,color:'#7a6652',gap:4,font:"'Gowun Dodum'"}];
+  if(a.chips)a.chips.forEach(row=>blocks.push({chips:row,size:14,gap:6}));if(a.collab)blocks[0].tag={t:'🤝 협업',bg:'#fbe3e3',fg:'#9b2226'};
   if(a.gold&&a.hall==='fs')blocks.push({chips:[{t:'🥇 금메달 · 1등 수상작',bg:'#fef3c7',fg:'#92400e'}],size:14,gap:0});
   if(a.nak)blocks.push({chips:[{t:'♥ 낙동소화제 작품',bg:'#fde2ea',fg:'#be185d'}],size:14,gap:0});
   await GOWUN;
-  const pc=panelCanvas({w:460,bg:'#fffaf0',pad:16,blocks});
+  const pc=panelCanvas({w:460,bg:'#fffaf0',pad:16,padTop:22,blocks});
   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(pw,pw*pc.height/pc.width),new THREE.MeshBasicMaterial({map:texFrom(pc)}));plaque.position.set(0,-h/2-0.12-pw*pc.height/pc.width/2,0.02);g.add(plaque);plaque.userData.art=a;artMeshes.push(plaque);}
   if(a.gold){const mc=document.createElement('canvas');mc.width=512;mc.height=600;const mx=mc.getContext('2d');
     mx.fillStyle='#dc2626';mx.beginPath();mx.moveTo(150,0);mx.lineTo(256,250);mx.lineTo(210,250);mx.lineTo(110,0);mx.fill();mx.fillStyle='#2563eb';mx.beginPath();mx.moveTo(362,0);mx.lineTo(256,250);mx.lineTo(302,250);mx.lineTo(402,0);mx.fill();
