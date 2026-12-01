@@ -418,8 +418,8 @@ lounge(-12.6,-6.8,-Math.PI/2,0xe8a3b8,[0xfcd34d,0xa5b4fc],0xfbe4ec);
 lounge(0,-20.9,Math.PI,0x8fb3e0,[0xfda4af,0xfde68a],0xe0ecfb);
 lounge(12.6,-6.8,Math.PI/2,0x9fd4a6,[0xfdba74,0x93c5fd],0xe3f5e6);
 /* 낙동 미슐랭 TOP 10 키오스크 (낙동소화제 작품: 눌러서 맛집 지도·소개 영상 보기) */
-const KIOSK={kiosk:true,x:8.6,z:-18.5};
-(function(){const g=new THREE.Group();g.position.set(7.8,0,-18.5);g.rotation.y=Math.PI/2;g.scale.setScalar(1.3);scene.add(g);const W=Mc(0xf4f1ea),D=Mc(0x2b2b2e);
+const KIOSK={kiosk:true,x:8.6,z:-18.5};const kioskMeshes=[];
+(function(){const g=new THREE.Group();kioskMeshes.push(g);g.position.set(7.8,0,-18.5);g.rotation.y=Math.PI/2;g.scale.setScalar(1.3);scene.add(g);const W=Mc(0xf4f1ea),D=Mc(0x2b2b2e);
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.0,0.42),W);body.position.y=1.0;body.castShadow=true;g.add(body);
   const bez=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.78,0.05),D);bez.position.set(0,1.5,0.23);bez.rotation.x=-0.12;g.add(bez);
   new THREE.TextureLoader().load('kiosk/map_s.jpg',t=>{t.encoding=THREE.sRGBEncoding;const sc=new THREE.Mesh(new THREE.PlaneGeometry(1.04,0.693),new THREE.MeshBasicMaterial({map:t}));sc.position.set(0,1.5,0.285);sc.rotation.x=-0.12;g.add(sc);});
@@ -1057,7 +1057,7 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;const d
 canvas.addEventListener('pointerup',e=>{if(e.pointerId!==dragId)return;dragId=null;if(moved<8&&performance.now()-downT<500)tap(e.clientX,e.clientY);});
 canvas.addEventListener('pointercancel',()=>{dragId=null;});
 const ray=new THREE.Raycaster();
-function tap(cx,cy){ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,-(cy/innerHeight)*2+1),camera);const hit=ray.intersectObjects(artMeshes)[0];if(hit&&hit.distance<14)openViewer(hit.object.userData.art.index);}
+function tap(cx,cy){ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,-(cy/innerHeight)*2+1),camera);const hit=ray.intersectObjects(artMeshes.concat(kioskMeshes),true)[0];if(!hit||hit.distance>=14)return;let o=hit.object;while(o&&!kioskMeshes.includes(o))o=o.parent;if(o){openKiosk();return;}if(hit.object.userData.art)openViewer(hit.object.userData.art.index);}
 const btnsEl=document.getElementById('btns'),menuBtn=document.getElementById('menuBtn');
 function setMenu(o){btnsEl.classList.toggle('open',o);menuBtn.setAttribute('aria-expanded',o);menuBtn.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기');document.getElementById('mIco').setAttribute('d',o?'M6 6l12 12M18 6L6 18':'M4 7h16M4 12h16M4 17h16');}
 menuBtn.onclick=e=>{e.stopPropagation();setMenu(!btnsEl.classList.contains('open'));};
