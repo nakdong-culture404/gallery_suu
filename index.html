@@ -264,6 +264,7 @@ const ART=[
   {id:'s2',url:'https://youtube.com/playlist?list=PLHWKpJtbSnUc&si=UZ2BJofGIlglP639',linkLabel:'🎵 플레이리스트 들으러 가기',hall:'cs',title:'낙동 스몰톡 2차 · 여름휴가 PLAYLIST',by:'낙동소화제 3기 CS분과',nak:true,desc:'낙동강유역 직원들이 추천한 여름휴가 노래를 모아 49곡짜리 플레이리스트를 만들었어요.\n\n아래 버튼을 누르면 유튜브에서 전체 플레이리스트를 들을 수 있어요.',slot:['W',-25,-5.15,2.3,1.6]},
   {id:'s3',hall:'cs',title:'낙동 스몰톡 3차 · 함께 일하고 싶은 동료의 센스',by:'낙동소화제 3기 CS분과',nak:true,desc:'바쁠 때 먼저 도와준 동료, 필요한 정보를 미리 공유해준 동료, 따뜻한 한마디로 힘이 되어준 동료. 작은 배려의 순간들을 나눴어요.',slot:['W',-25,-8.55,2.3,1.6]},
   {id:'s4',hall:'cs',title:'낙동 스몰톡 4차 · 2027년 우리 조직문화, 이랬으면 좋겠다!',by:'낙동소화제 3기 CS분과',nak:true,desc:'2027년에 기대하는 조직문화와 개선 방향을 자유롭게 나눈 오픈채팅이에요.',slot:['W',-25,-11.95,2.3,1.6]},
+  {id:'y1',hall:'lobby',video:'vid/y1.mp4',poster:'vid/y1.jpg',title:'2026 조직문화 성과공유 영상',by:'낙동강유역본부 · 한 해를 마무리하며',desc:'갤러리를 다 둘러보셨나요? 올해 낙동강유역본부가 함께 만든 조직문화를 6분 영상으로 정리했어요.\n\n'+VIDDESC,maxW:3.9,slot:['N',-14,4.5,2.15,2.15]},
   {id:'lt',hall:'cs',title:'리스닝 투어 프로그램 구성',by:'낙동강유역본부 리스닝 투어',desc:'리스닝 투어는 세 코너로 진행됐어요.\n\n① Ice Breaking — E-대화카드로 밸런스게임·스피드게임을 하며 세대 간 생각 차이를 이해했어요.\n\n② 유퀴즈 온 더 낙동 — 사전 설문 투표로 뽑힌 부서원 한 명과 1인 심층 인터뷰를 했어요.\n\n③ 지피지기 퀴즈 — 사전 설문을 바탕으로 한 부서별 맞춤 퀴즈로 리더와 직원이 서로를 더 이해하게 됐어요.',slot:['N',-14,-22.6,2.3,2.0],maxW:3.4},
 ];
 const LT_DESC='\n\n리스닝 투어 「유퀴즈 온 더 낙동」은 사전 설문 투표로 뽑힌 동료 한 명과 나눈 1인 심층 인터뷰예요.';
@@ -505,14 +506,7 @@ sign({w:640,h:420,bg:'#fffaf0',pad:40,blocks:[
   {chips:[{t:'Friendship →',bg:'#e1efe6',fg:'#1f4d3a'}],size:18,gap:16},
   {text:'체험관 · 미슐랭관은 Work Smart관 안쪽 양옆 문으로!',size:18,weight:700,color:'#8a6a2a'}
 ]},3.4,'S',0,4.6,2.2);
-sign({w:640,h:420,bg:'#fffaf0',pad:38,blocks:[
-  {text:'NEW',size:18,weight:900,color:'#9b2226',gap:8},
-  {text:'새로 생겼어요!',size:38,weight:900,color:'#3a1d1d',gap:16},
-  {text:'🍽️ 낙동 미슐랭관 — FS관 북쪽 문',size:21,weight:700,color:'#5c1a27',gap:8},
-  {text:'🎨 체험관 — WS관 안쪽 왼쪽 문',size:21,weight:700,color:'#8a6a2a',gap:8},
-  {text:'🎬 Co-워케이션 상영관 — WS관 안쪽',size:21,weight:700,color:'#23395b',gap:8},
-  {text:'🎤 리스닝 투어 현장 영상 — CS관',size:21,weight:700,color:'#9b2226'}
-]},3.2,'N',-14,4.5,2.2);
+
 // hall intro signs
 sign({w:640,h:300,bg:'#fbeaea',pad:38,blocks:[{text:'Communication Smart',size:38,weight:900,color:'#4a1414',gap:12},{text:'익명 오픈채팅 「낙동 스몰톡」과 리스닝 투어. 서로의 이야기를 듣고 나눈 시간들이에요.',size:20,weight:500,color:'#7a3a3a'}]},3.2,'S',0,-12.5,2.3);
 /* UV 프린팅 벽 글씨: 제목 Bagel Fat One, 설명 Gowun Dodum Bold */
