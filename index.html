@@ -337,6 +337,11 @@ const canvas=document.getElementById('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+/* 필름 톤 조명 (Kenney Starter Kit 참고). 주소 끝에 ?tone=0 을 붙이면 예전 조명으로 비교 가능 */
+const TONE=!/[?&]tone=0/.test(location.search);if(TONE){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;}
+/* 작품 사진·글씨판은 원래 색 그대로 보이도록 톤 매핑 제외 */
+function keepArtColor(){if(!TONE)return;scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m._toneChecked)return;m._toneChecked=true;if(m.map&&(m.isMeshBasicMaterial||m.isSpriteMaterial)){m.toneMapped=false;m.needsUpdate=true;}});});}
+setInterval(keepArtColor,1000);
 const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(60,1,0.1,120);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?82:60;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
